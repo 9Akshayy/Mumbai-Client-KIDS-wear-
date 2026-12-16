@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --ll-ivory: #F8F5F0;
+  --ll-beige: #E9DFD2;
+  --ll-peach: #E8B9A8;
+  --ll-sage: #A9B5A0;
+  --ll-charcoal: #292929;
+  --ll-white: #FFFFFF;
+}
+
+@theme inline {
+  --color-ivory: var(--ll-ivory);
+  --color-beige: var(--ll-beige);
+  --color-peach: var(--ll-peach);
+  --color-sage: var(--ll-sage);
+  --color-charcoal: var(--ll-charcoal);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: var(--ll-charcoal);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+/* Safe-area utilities for iOS notch/home-indicator & Android gesture nav */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Smooth editorial scrollbar hiding for horizontal touch carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
