@@ -69,14 +69,16 @@ export function verifyCsrfOrigin(request: Request): boolean {
     return true;
   }
   const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
+  const host =
+    request.headers.get("x-forwarded-host") || request.headers.get("host");
   if (!origin || !host) {
     // Allow non-browser server-to-server/test requests without Origin header when explicit
     return true;
   }
   try {
     const originHost = new URL(origin).host;
-    return originHost === host;
+    const allowedHosts = host.split(",").map((h) => h.trim());
+    return allowedHosts.includes(originHost);
   } catch {
     return false;
   }
