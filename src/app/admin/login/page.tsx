@@ -4,6 +4,7 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Shield } from "lucide-react";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 function AdminLoginForm() {
   const router = useRouter();
@@ -47,9 +48,8 @@ function AdminLoginForm() {
     <div className="min-h-screen bg-[#1F1E1C] flex flex-col justify-center items-center px-4 py-12 text-white">
       <div className="w-full max-w-md bg-white text-[var(--ll-charcoal)] rounded-3xl p-8 shadow-2xl space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto inline-flex items-center justify-center px-4 py-2 rounded-2xl bg-[#FAF6EE] border border-[var(--ll-beige)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/avixo-logo.png" alt="AVIXO" className="h-10 w-auto object-contain" />
+          <div className="mx-auto inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-[#FAF6EE] border border-[var(--ll-beige)]">
+            <BrandLogo size="md" />
           </div>
           <h1 className="font-serif text-2xl font-semibold flex items-center justify-center gap-2">
             <Shield className="w-5 h-5" />

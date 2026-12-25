@@ -8,6 +8,7 @@ import { Check, Lock, ShieldCheck, Truck, CreditCard, Banknote } from "lucide-re
 import { useStore } from "@/components/providers/StoreProvider";
 import { formatINR } from "@/lib/format";
 import { trackConversionEvent } from "@/lib/analytics";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 declare global {
   interface Window {
@@ -290,8 +291,7 @@ export default function CheckoutPage() {
 
       <header className="bg-white border-b border-[var(--ll-beige)] px-4 sm:px-8 h-16 flex items-center justify-between">
         <Link href="/" className="inline-flex items-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/avixo-logo.png" alt="AVIXO" className="h-10 w-auto object-contain" />
+          <BrandLogo size="sm" />
         </Link>
         <div className="flex items-center gap-1.5 text-xs text-[#5E5750]">
           <Lock className="w-3.5 h-3.5 text-[#4B6341]" />

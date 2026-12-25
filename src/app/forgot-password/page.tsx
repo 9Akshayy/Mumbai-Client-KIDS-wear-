@@ -3,6 +3,7 @@
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 function ForgotPasswordContent() {
   const searchParams = useSearchParams();
@@ -49,8 +50,7 @@ function ForgotPasswordContent() {
   return (
     <div className="min-h-screen bg-[var(--ll-ivory)] flex flex-col justify-center items-center px-4 py-12">
       <Link href="/" className="mb-8 inline-flex items-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/avixo-logo.png" alt="AVIXO" className="h-12 w-auto object-contain" />
+        <BrandLogo size="lg" />
       </Link>
 
       <div className="w-full max-w-md bg-white rounded-3xl p-8 border border-[var(--ll-beige)] space-y-6">

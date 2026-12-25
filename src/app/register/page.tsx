@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/providers/StoreProvider";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -43,8 +44,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-[var(--ll-ivory)] flex flex-col justify-center items-center px-4 py-12">
       <Link href="/" className="mb-8 inline-flex items-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/avixo-logo.png" alt="AVIXO" className="h-12 w-auto object-contain" />
+        <BrandLogo size="lg" />
       </Link>
 
       <div className="w-full max-w-md bg-white rounded-3xl p-8 border border-[var(--ll-beige)] shadow-xs space-y-6">

@@ -54,7 +54,7 @@ export async function getStoreSettings() {
         brandStory: true,
         customerReviews: true,
         instagramGallery: true,
-        newsletter: true,
+        newsletter: false,
       },
       seoTitle: "AVIXO | Premium Kidswear & Children's Fashion India",
       seoDescription:

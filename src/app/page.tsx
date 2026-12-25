@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { getStoreSettings } from "@/lib/store-data";
 import { StoreShell } from "@/components/layout/StoreShell";
 import { ProductCard } from "@/components/product/ProductCard";
-import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +21,7 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 }
 
 export default async function HomePage() {
-  const [settings, banners, newArrivals, bestSellers, approvedReviews] =
+  const [settings, banners, clothingProducts, bestSellers, approvedReviews] =
     await Promise.all([
       getStoreSettings(),
       safeQuery(
@@ -36,9 +35,13 @@ export default async function HomePage() {
       safeQuery(
         () =>
           prisma.product.findMany({
-            where: { status: "PUBLISHED", isNewArrival: true },
-            take: 4,
-            orderBy: { createdAt: "desc" },
+            where: { status: "PUBLISHED" },
+            take: 8,
+            orderBy: [
+              { isFeatured: "desc" },
+              { isNewArrival: "desc" },
+              { createdAt: "desc" },
+            ],
             include: {
               images: { orderBy: { sortOrder: "asc" } },
               variants: {
@@ -130,9 +133,12 @@ export default async function HomePage() {
     },
   ];
 
+  const defaultStoryCopy = `Born in Mumbai, ${settings.brandName} partners with ethical Indian textile ateliers to weave breathable organic muslin, combed cotton, and pure flax linen. Every button is double-stitched, every seam is French-finished, and every garment is pre-washed for zero irritation.`;
+  const storyCopy = settings.aboutContent?.trim() || defaultStoryCopy;
+
   return (
     <StoreShell>
-      {/* B. Hero Banner Auto-Sliding Carousel (4s interval) */}
+      {/* Hero Banner Auto-Sliding Carousel (4s interval) */}
       {show("heroBanner") && (
         <HeroCarousel
           intervalMs={4000}
@@ -193,7 +199,7 @@ export default async function HomePage() {
         />
       )}
 
-      {/* C. Shop by Category */}
+      {/* 1. Shop by Category */}
       {show("shopByCategory") && (
         <section className="py-14 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -267,146 +273,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* D. Shop by Age */}
-      {show("shopByAge") && (
-        <section className="py-12 sm:py-16 bg-[var(--ll-ivory)] border-y border-[var(--ll-beige)]/70">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-xl mx-auto mb-8">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
-                Tailored For Every Stage
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
-                Shop by Age
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              {ageCards.map((age) => (
-                <Link
-                  key={age.slug}
-                  href={`/shop?ageGroup=${encodeURIComponent(age.slug)}`}
-                  className="bg-white rounded-2xl p-4 border border-[var(--ll-beige)] text-center hover:border-[var(--ll-charcoal)] hover:-translate-y-0.5 transition flex flex-col justify-center min-h-[88px]"
-                >
-                  <span className="font-serif text-lg font-semibold text-[var(--ll-charcoal)]">
-                    {age.label}
-                  </span>
-                  <span className="text-[11px] text-[#7A6A5C] mt-0.5">
-                    {age.sub}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* E. New Arrivals */}
-      {show("newArrivals") && newArrivals.length > 0 && (
-        <section className="py-14 sm:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-8 sm:mb-10">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
-                  Just Landed
-                </p>
-                <h2 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
-                  New Arrivals
-                </h2>
-              </div>
-              <Link
-                href="/new-arrivals"
-                className="px-5 py-2.5 rounded-full border border-[var(--ll-charcoal)] text-xs font-medium hover:bg-[var(--ll-charcoal)] hover:text-white transition"
-              >
-                View All
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-7">
-              {newArrivals.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* H. Promotional Section */}
-      {show("promotionalSection") && (
-        <section className="py-6 sm:py-10 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl bg-[var(--ll-beige)]/65 border border-[var(--ll-beige)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 space-y-4">
-                <span className="inline-block px-3.5 py-1 rounded-full bg-[var(--ll-peach)] text-[11px] uppercase tracking-[0.15em] font-semibold">
-                  {promoBanner?.badgeText || "LIMITED EDITION"}
-                </span>
-                <h2 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight">
-                  {promoBanner?.title || "Festive & Celebration Edit — Save up to 20%"}
-                </h2>
-                <p className="text-sm sm:text-base text-[#5E5750] max-w-xl">
-                  {promoBanner?.subtitle ||
-                    "Use code WELCOME10 for 10% off orders above ₹1,499, plus complimentary shipping above ₹1,999."}
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    href={promoBanner?.ctaLink || "/collections?collection=festive-wear"}
-                    className="h-11 px-6 rounded-full bg-[var(--ll-charcoal)] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center hover:bg-black transition"
-                  >
-                    {promoBanner?.ctaText || "Explore Festive Wear"}
-                  </Link>
-                  <Link
-                    href={promoBanner?.secondaryCtaLink || "/sale"}
-                    className="h-11 px-6 rounded-full bg-white border border-[var(--ll-charcoal)]/30 text-xs sm:text-sm font-medium inline-flex items-center justify-center hover:border-[var(--ll-charcoal)] transition"
-                  >
-                    {promoBanner?.secondaryCtaText || "Shop Sale"}
-                  </Link>
-                </div>
-              </div>
-              <div className="lg:col-span-5 h-64 sm:h-80 lg:h-full">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={promoBanner?.imageUrl || "/images/prod-festive-kurta.jpg"}
-                  alt={promoBanner?.title || "Festive Kidswear Offer"}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* F. Best Sellers */}
-      {show("bestSellers") && bestSellers.length > 0 && (
-        <section className="py-14 sm:py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-8 sm:mb-10">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
-                  Loved by Parents
-                </p>
-                <h2 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
-                  Best Sellers
-                </h2>
-              </div>
-              <Link
-                href="/shop?sort=popularity"
-                className="text-xs sm:text-sm font-medium underline underline-offset-4"
-              >
-                Explore All
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-7">
-              {bestSellers.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* G. Featured Collections */}
+      {/* 2. Featured Collections (placed right before Clothing Products) */}
       {show("featuredCollections") && (
-        <section className="py-14 sm:py-20 bg-[var(--ll-ivory)]">
+        <section className="py-14 sm:py-20 bg-[var(--ll-ivory)] border-y border-[var(--ll-beige)]/70">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-10">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
@@ -452,24 +321,157 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* I. Brand Story */}
+      {/* 3. Clothing Products with Prices */}
+      {show("newArrivals") && clothingProducts.length > 0 && (
+        <section className="py-14 sm:py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-end justify-between mb-8 sm:mb-10">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
+                  Curated Clothing Collection
+                </p>
+                <h2 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
+                  Shop Our Styles
+                </h2>
+              </div>
+              <Link
+                href="/shop"
+                className="px-5 py-2.5 rounded-full border border-[var(--ll-charcoal)] text-xs font-medium hover:bg-[var(--ll-charcoal)] hover:text-white transition"
+              >
+                View All Products
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+              {clothingProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. Bestsellers */}
+      {show("bestSellers") && bestSellers.length > 0 && (
+        <section className="py-14 sm:py-20 bg-[var(--ll-ivory)]/55 border-t border-[var(--ll-beige)]/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-end justify-between mb-8 sm:mb-10">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
+                  Loved by Parents
+                </p>
+                <h2 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
+                  Bestsellers
+                </h2>
+              </div>
+              <Link
+                href="/shop?sort=popularity"
+                className="px-5 py-2.5 rounded-full border border-[var(--ll-charcoal)] text-xs font-medium hover:bg-[var(--ll-charcoal)] hover:text-white transition"
+              >
+                Explore All
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+              {bestSellers.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. Shop by Age */}
+      {show("shopByAge") && (
+        <section className="py-12 sm:py-16 bg-[var(--ll-ivory)] border-y border-[var(--ll-beige)]/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-xl mx-auto mb-8">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
+                Tailored For Every Stage
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
+                Shop by Age
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+              {ageCards.map((age) => (
+                <Link
+                  key={age.slug}
+                  href={`/shop?ageGroup=${encodeURIComponent(age.slug)}`}
+                  className="bg-white rounded-2xl p-4 border border-[var(--ll-beige)] text-center hover:border-[var(--ll-charcoal)] hover:-translate-y-0.5 transition flex flex-col justify-center min-h-[88px] shadow-2xs"
+                >
+                  <span className="font-serif text-lg font-semibold text-[var(--ll-charcoal)]">
+                    {age.label}
+                  </span>
+                  <span className="text-[11px] text-[#7A6A5C] mt-0.5">
+                    {age.sub}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. Festive & Celebration Edit (Promotional Section towards the end) */}
+      {show("promotionalSection") && (
+        <section className="py-12 sm:py-16 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-3xl bg-[var(--ll-beige)]/65 border border-[var(--ll-beige)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 space-y-4">
+                <span className="inline-block px-3.5 py-1 rounded-full bg-[var(--ll-peach)] text-[11px] uppercase tracking-[0.15em] font-semibold">
+                  {promoBanner?.badgeText || "LIMITED EDITION"}
+                </span>
+                <h2 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight">
+                  {promoBanner?.title || "Festive & Celebration Edit — Save up to 20%"}
+                </h2>
+                <p className="text-sm sm:text-base text-[#5E5750] max-w-xl">
+                  {promoBanner?.subtitle ||
+                    "Use code WELCOME10 for 10% off orders above ₹1,499, plus complimentary shipping above ₹1,999."}
+                </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Link
+                    href={promoBanner?.ctaLink || "/collections?collection=festive-wear"}
+                    className="h-11 px-6 rounded-full bg-[var(--ll-charcoal)] text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center hover:bg-black transition"
+                  >
+                    {promoBanner?.ctaText || "Explore Festive Wear"}
+                  </Link>
+                  <Link
+                    href={promoBanner?.secondaryCtaLink || "/sale"}
+                    className="h-11 px-6 rounded-full bg-white border border-[var(--ll-charcoal)]/30 text-xs sm:text-sm font-medium inline-flex items-center justify-center hover:border-[var(--ll-charcoal)] transition"
+                  >
+                    {promoBanner?.secondaryCtaText || "Shop Sale"}
+                  </Link>
+                </div>
+              </div>
+              <div className="lg:col-span-5 h-64 sm:h-80 lg:h-full">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={promoBanner?.imageUrl || "/images/prod-festive-kurta.jpg"}
+                  alt={promoBanner?.title || "Festive Kidswear Offer"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Brand Story / Our Story (Dynamically Editable from Admin Panel) */}
       {show("brandStory") && (
-        <section className="py-16 sm:py-24 bg-white">
+        <section className="py-16 sm:py-24 bg-[var(--ll-ivory)]/45 border-t border-[var(--ll-beige)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6 space-y-5">
                 <p className="text-[11px] uppercase tracking-[0.18em] text-[#7A6A5C] font-semibold">
-                  Our Philosophy
+                  Our Story
                 </p>
                 <h2 className="font-serif text-3xl sm:text-5xl font-semibold leading-tight">
                   Designed for Delicate Skin & Childhood Wonder
                 </h2>
-                <p className="text-sm sm:text-base text-[#5E5750] leading-relaxed">
-                  Born in Mumbai, {settings.brandName} partners with ethical Indian
-                  textile ateliers to weave breathable organic muslin, combed cotton,
-                  and pure flax linen. Every button is double-stitched, every seam
-                  is French-finished, and every garment is pre-washed for zero
-                  irritation.
+                <p className="text-sm sm:text-base text-[#5E5750] leading-relaxed whitespace-pre-line">
+                  {storyCopy}
                 </p>
                 <Link
                   href="/about"
@@ -499,7 +501,7 @@ export default async function HomePage() {
                 ].map((item) => (
                   <div
                     key={item.title}
-                    className="p-6 rounded-2xl bg-[var(--ll-ivory)] border border-[var(--ll-beige)] space-y-3"
+                    className="p-6 rounded-2xl bg-white border border-[var(--ll-beige)] space-y-3"
                   >
                     <item.icon className="w-6 h-6 text-[#6D7B64]" />
                     <h3 className="font-serif text-xl font-semibold">
@@ -516,9 +518,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* J. Customer Reviews (Strictly real DB-verified reviews; never fabricated) */}
+      {/* Customer Reviews (Strictly real DB-verified reviews; never fabricated) */}
       {show("customerReviews") && (
-        <section className="py-14 sm:py-20 bg-[var(--ll-ivory)] border-t border-[var(--ll-beige)]">
+        <section className="py-14 sm:py-20 bg-white border-t border-[var(--ll-beige)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-10">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#7A6A5C] font-semibold">
@@ -534,7 +536,7 @@ export default async function HomePage() {
                 {approvedReviews.map((rev) => (
                   <div
                     key={rev.id}
-                    className="bg-white rounded-2xl p-6 border border-[var(--ll-beige)] space-y-3"
+                    className="bg-[var(--ll-ivory)]/50 rounded-2xl p-6 border border-[var(--ll-beige)] space-y-3"
                   >
                     <div className="flex items-center gap-1">
                       {Array.from({ length: rev.rating }).map((_, idx) => (
@@ -566,7 +568,7 @@ export default async function HomePage() {
                 ))}
               </div>
             ) : (
-              <div className="bg-white rounded-2xl p-8 border border-[var(--ll-beige)] text-center max-w-2xl mx-auto space-y-2">
+              <div className="bg-[var(--ll-ivory)]/50 rounded-2xl p-8 border border-[var(--ll-beige)] text-center max-w-2xl mx-auto space-y-2">
                 <p className="font-serif text-2xl font-medium">
                   Only Verified Customer Reviews Appear Here
                 </p>
@@ -581,9 +583,9 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* K. Instagram Gallery */}
+      {/* Community Lookbook */}
       {show("instagramGallery") && instagramBanners.length > 0 && (
-        <section className="py-14 sm:py-20 bg-white">
+        <section className="py-14 sm:py-20 bg-[var(--ll-ivory)] border-t border-[var(--ll-beige)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
               <div>
@@ -604,7 +606,7 @@ export default async function HomePage() {
                 <Link
                   key={item.id}
                   href={item.ctaLink || "/shop"}
-                  className="group relative aspect-square rounded-2xl overflow-hidden bg-[var(--ll-ivory)] border border-[var(--ll-beige)]"
+                  className="group relative aspect-square rounded-2xl overflow-hidden bg-white border border-[var(--ll-beige)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -623,9 +625,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      {/* L. Newsletter */}
-      {show("newsletter") && <NewsletterSection />}
     </StoreShell>
   );
 }

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 interface StoreFooterProps {
   brandName: string;
@@ -28,14 +29,15 @@ export function StoreFooter({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand Info */}
           <div className="space-y-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/avixo-logo.png"
-              alt={brandName}
-              className="h-11 w-auto object-contain"
-            />
+            <Link href="/" className="inline-block">
+              <BrandLogo
+                brandName={brandName}
+                tagline={tagline || "Little Style. Big Smiles."}
+                size="md"
+              />
+            </Link>
             <p className="text-sm text-[#5E5750] leading-relaxed">
-              {tagline || "LITTLE STYLE. BIG SMILES. Organic fashion for newborns to 16 years."}
+              Thoughtfully crafted organic fashion for newborns to 16 years across India.
             </p>
             <div className="text-xs text-[#6B635B] space-y-1">
               <p>{storeAddress}</p>

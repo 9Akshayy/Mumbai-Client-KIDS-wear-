@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -69,12 +70,7 @@ export function AdminShell({
       <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="px-2.5 py-1.5 rounded-xl bg-[#FAF6EE]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/avixo-logo.png"
-              alt="AVIXO"
-              className="h-7 w-auto object-contain"
-            />
+            <BrandLogo size="sm" showTagline={false} />
           </div>
           <p className="text-[10px] uppercase tracking-[0.16em] text-white/60">
             Admin

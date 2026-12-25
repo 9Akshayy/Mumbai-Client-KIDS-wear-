@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 export interface NavCategoryItem {
   id: string;
@@ -23,6 +24,7 @@ export interface NavCategoryItem {
 
 interface StoreHeaderProps {
   brandName: string;
+  tagline?: string | null;
   logoUrl?: string | null;
   announcementText?: string;
   announcementEnabled?: boolean;
@@ -31,6 +33,7 @@ interface StoreHeaderProps {
 
 export function StoreHeader({
   brandName = "AVIXO",
+  tagline = "Little Style. Big Smiles.",
   logoUrl = "/images/avixo-logo.png",
   announcementText,
   announcementEnabled = true,
@@ -99,20 +102,14 @@ export function StoreHeader({
           {/* Brand Logo */}
           <Link
             href="/"
-            className="flex items-center gap-2.5 shrink-0 focus:outline-none"
+            className="flex items-center shrink-0 focus:outline-none py-1"
           >
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={logoUrl}
-                alt={brandName}
-                className="h-10 sm:h-12 w-auto object-contain"
-              />
-            ) : (
-              <span className="font-serif text-xl sm:text-2xl font-semibold tracking-[0.14em] text-[var(--ll-charcoal)]">
-                {brandName}
-              </span>
-            )}
+            <BrandLogo
+              brandName={brandName}
+              tagline={tagline}
+              logoUrl={logoUrl}
+              size="md"
+            />
           </Link>
 
           {/* Desktop Navigation */}
@@ -228,9 +225,7 @@ export function StoreHeader({
           />
           <aside className="relative w-[86vw] max-w-sm h-[100dvh] bg-[var(--ll-ivory)] flex flex-col shadow-2xl z-10 pt-safe pb-safe">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--ll-beige)]">
-              <span className="font-serif text-xl font-semibold tracking-[0.14em]">
-                {brandName}
-              </span>
+              <BrandLogo brandName={brandName} tagline={tagline} logoUrl={logoUrl} size="sm" />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}

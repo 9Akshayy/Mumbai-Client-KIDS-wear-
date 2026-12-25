@@ -426,14 +426,14 @@ export default function AdminBannersPage() {
             </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-medium mb-1">
-                Brand Story / Website Content Copy
+                Our Story / About Us Content (Homepage &amp; About Page)
               </label>
               <textarea
-                rows={2}
+                rows={4}
                 value={aboutContent}
                 onChange={(e) => setAboutContent(e.target.value)}
-                placeholder="Edit brand story messaging shown on storefront..."
-                className="w-full p-3 rounded-xl border border-[var(--ll-beige)] text-xs"
+                placeholder="Edit Our Story text shown on the homepage and About page..."
+                className="w-full p-3 rounded-xl border border-[var(--ll-beige)] text-xs leading-relaxed"
               />
             </div>
           </div>

@@ -22,6 +22,7 @@ export async function StoreShell({ children }: { children: React.ReactNode }) {
     <>
       <StoreHeader
         brandName={settings.brandName}
+        tagline={settings.tagline}
         logoUrl={settings.logoUrl || "/images/avixo-logo.png"}
         announcementText={settings.announcementText}
         announcementEnabled={settings.announcementEnabled}

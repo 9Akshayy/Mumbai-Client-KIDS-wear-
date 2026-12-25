@@ -28,6 +28,7 @@ interface StoreSettingsForm {
   seoDescription: string;
   googleAnalyticsId: string;
   metaPixelId: string;
+  aboutContent: string;
   homepageSections: Record<string, boolean>;
 }
 
@@ -47,6 +48,7 @@ export default function AdminSettingsPage() {
             faviconUrl: d.settings.faviconUrl || "",
             googleAnalyticsId: d.settings.googleAnalyticsId || "",
             metaPixelId: d.settings.metaPixelId || "",
+            aboutContent: d.settings.aboutContent || "",
             homepageSections: d.settings.homepageSections || {},
           });
         }
@@ -168,6 +170,21 @@ export default function AdminSettingsPage() {
                   setForm({ ...form, announcementText: e.target.value })
                 }
                 className="flex-1 h-11 px-3.5 rounded-xl border border-[var(--ll-beige)] text-sm"
+              />
+            </div>
+
+            <div className="space-y-1.5 pt-2">
+              <label className="block text-xs font-medium">
+                Our Story / About Us Text (Displayed on Homepage &amp; About Page)
+              </label>
+              <textarea
+                rows={4}
+                value={form.aboutContent}
+                onChange={(e) =>
+                  setForm({ ...form, aboutContent: e.target.value })
+                }
+                placeholder="Write your brand story here. Leave blank to display the default AVIXO craftsmanship story."
+                className="w-full p-3.5 rounded-xl border border-[var(--ll-beige)] text-sm leading-relaxed"
               />
             </div>
 
