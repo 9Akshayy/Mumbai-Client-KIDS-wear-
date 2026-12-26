@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "postinstall": "prisma generate",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && node scripts/ensure-db.mjs && next build",
     "build:render": "prisma generate && prisma db push && tsx prisma/seed.ts && next build",
     "db:bootstrap": "prisma db push && tsx prisma/seed.ts",
     "start": "next start",

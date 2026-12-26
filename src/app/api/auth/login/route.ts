@@ -89,8 +89,19 @@ export async function POST(request: Request) {
         roleName: user.role?.name ?? null,
       },
     });
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("Login error:", err);
+    const message = err instanceof Error ? err.message : "";
+    if (
+      message.includes("AUTH_JWT_SECRET") ||
+      message.includes("Can't reach database") ||
+      message.includes("does not exist")
+    ) {
+      return NextResponse.json(
+        { error: "Authentication service is temporarily unavailable. Check server database and environment setup." },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { error: "Login failed. Please try again." },
       { status: 500 }
