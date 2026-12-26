@@ -92,13 +92,20 @@ export async function POST(request: Request) {
   } catch (err: unknown) {
     console.error("Login error:", err);
     const message = err instanceof Error ? err.message : "";
+    const name = err instanceof Error ? err.name : "";
     if (
+      name === "PrismaClientInitializationError" ||
+      message.includes("DATABASE_URL") ||
       message.includes("AUTH_JWT_SECRET") ||
       message.includes("Can't reach database") ||
+      message.includes("Environment variable not found") ||
       message.includes("does not exist")
     ) {
       return NextResponse.json(
-        { error: "Authentication service is temporarily unavailable. Check server database and environment setup." },
+        {
+          error:
+            "Server database or session secret is not configured yet. Set DATABASE_URL and AUTH_JWT_SECRET in your hosting Environment variables and redeploy.",
+        },
         { status: 503 }
       );
     }
