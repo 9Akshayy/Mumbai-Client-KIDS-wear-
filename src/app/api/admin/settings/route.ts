@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { AuthError, requireAdmin } from "@/lib/auth";
 import { recordAuditLog } from "@/lib/services/audit";
@@ -69,6 +70,7 @@ export async function PUT(request: Request) {
       entityId: "default",
       newValues: { brandName: updated.brandName },
     });
+    revalidatePath("/", "layout");
 
     return NextResponse.json({ settings: updated });
   } catch (err) {

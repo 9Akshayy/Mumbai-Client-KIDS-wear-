@@ -58,12 +58,22 @@ export function StoreHeader({
     }
   };
 
+  const dynamicCatLinks =
+    categories.length > 0
+      ? categories.slice(0, 4).map((c) => ({
+          label: c.name.replace(/\s+Collection$/i, "").trim() || c.name,
+          href: `/category/${c.slug}`,
+        }))
+      : [
+          { label: "Boys", href: "/boys" },
+          { label: "Girls", href: "/girls" },
+          { label: "Baby", href: "/baby" },
+        ];
+
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Shop All", href: "/shop" },
-    { label: "Boys", href: "/boys" },
-    { label: "Girls", href: "/girls" },
-    { label: "Baby", href: "/baby" },
+    ...dynamicCatLinks,
     { label: "New Arrivals", href: "/new-arrivals" },
     { label: "Collections", href: "/collections" },
     { label: "Sale", href: "/sale" },

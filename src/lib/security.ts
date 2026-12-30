@@ -105,13 +105,23 @@ export function validateUploadedImageBuffer(
     buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
     buffer.subarray(8, 12).toString("ascii") === "WEBP";
 
-  if (isJpeg && (mimeType === "image/jpeg" || mimeType === "image/jpg")) {
+  const normalizedMime = (mimeType || "").toLowerCase();
+  const permissiveMime =
+    normalizedMime === "" || normalizedMime === "application/octet-stream";
+
+  if (
+    isJpeg &&
+    (permissiveMime ||
+      normalizedMime === "image/jpeg" ||
+      normalizedMime === "image/jpg" ||
+      normalizedMime === "image/pjpeg")
+  ) {
     return { valid: true, ext: "jpg" };
   }
-  if (isPng && mimeType === "image/png") {
+  if (isPng && (permissiveMime || normalizedMime === "image/png")) {
     return { valid: true, ext: "png" };
   }
-  if (isWebp && mimeType === "image/webp") {
+  if (isWebp && (permissiveMime || normalizedMime === "image/webp")) {
     return { valid: true, ext: "webp" };
   }
 

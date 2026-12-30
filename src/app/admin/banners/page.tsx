@@ -49,6 +49,8 @@ export default function AdminBannersPage() {
   const [aboutContent, setAboutContent] = useState("");
   const [products, setProducts] = useState<ProductFlagRow[]>([]);
   const [savedNotice, setSavedNotice] = useState("");
+  const [uploadError, setUploadError] = useState("");
+  const [uploadingTarget, setUploadingTarget] = useState<"desktop" | "mobile" | null>(null);
 
   const load = async () => {
     const [bRes, sRes, pRes] = await Promise.all([
@@ -89,13 +91,24 @@ export default function AdminBannersPage() {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingTarget(target);
+    setUploadError("");
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const json = await res.json();
-    if (res.ok && json.url) {
-      if (target === "desktop") setImageUrl(json.url);
-      else setMobileImageUrl(json.url);
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (res.ok && json.url) {
+        if (target === "desktop") setImageUrl(json.url);
+        else setMobileImageUrl(json.url);
+      } else {
+        setUploadError(json.error || "Banner image upload failed.");
+      }
+    } catch {
+      setUploadError("Network error while uploading banner image.");
+    } finally {
+      e.target.value = "";
+      setUploadingTarget(null);
     }
   };
 
@@ -190,6 +203,11 @@ export default function AdminBannersPage() {
             {savedNotice}
           </div>
         )}
+        {uploadError && (
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+            {uploadError}
+          </div>
+        )}
 
         {/* Desktop & Mobile Banner Manager */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -266,6 +284,7 @@ export default function AdminBannersPage() {
                 />
                 <label className="h-10 px-3 rounded-xl bg-[var(--ll-ivory)] border border-[var(--ll-beige)] text-xs inline-flex items-center gap-1 cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingTarget === "desktop" ? "Uploading..." : "Upload"}</span>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -290,6 +309,7 @@ export default function AdminBannersPage() {
                 />
                 <label className="h-10 px-3 rounded-xl bg-[var(--ll-ivory)] border border-[var(--ll-beige)] text-xs inline-flex items-center gap-1 cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
+                  <span>{uploadingTarget === "mobile" ? "Uploading..." : "Upload"}</span>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"

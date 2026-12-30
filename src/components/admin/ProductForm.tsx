@@ -185,6 +185,7 @@ export function ProductForm({ initialProduct }: ProductFormProps) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setError("");
     const fd = new FormData();
     fd.append("file", file);
     try {
@@ -198,7 +199,10 @@ export function ProductForm({ initialProduct }: ProductFormProps) {
       } else {
         setError(json.error || "Image upload failed");
       }
+    } catch {
+      setError("Network error while uploading image.");
     } finally {
+      e.target.value = "";
       setUploading(false);
     }
   };

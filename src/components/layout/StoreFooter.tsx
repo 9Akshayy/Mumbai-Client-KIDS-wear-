@@ -8,6 +8,7 @@ interface StoreFooterProps {
   contactEmail: string;
   contactPhone: string;
   storeAddress: string;
+  categories?: Array<{ id: string; name: string; slug: string }>;
   socialLinks?: {
     instagram?: string;
     pinterest?: string;
@@ -21,6 +22,7 @@ export function StoreFooter({
   contactEmail,
   contactPhone,
   storeAddress,
+  categories = [],
   socialLinks,
 }: StoreFooterProps) {
   return (
@@ -78,9 +80,21 @@ export function StoreFooter({
               Shop Collections
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li><Link href="/baby" className="hover:underline">Baby Collection (0–24M)</Link></li>
-              <li><Link href="/boys" className="hover:underline">Boys Collection (2–16Y)</Link></li>
-              <li><Link href="/girls" className="hover:underline">Girls Collection (2–16Y)</Link></li>
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <li key={cat.id}>
+                    <Link href={`/category/${cat.slug}`} className="hover:underline">
+                      {cat.name}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li><Link href="/baby" className="hover:underline">Baby Collection (0–24M)</Link></li>
+                  <li><Link href="/boys" className="hover:underline">Boys Collection (2–16Y)</Link></li>
+                  <li><Link href="/girls" className="hover:underline">Girls Collection (2–16Y)</Link></li>
+                </>
+              )}
               <li><Link href="/new-arrivals" className="hover:underline">New Arrivals</Link></li>
               <li><Link href="/collections?collection=festive-wear" className="hover:underline">Festive & Ethnic Wear</Link></li>
               <li><Link href="/sale" className="hover:underline">Seasonal Sale</Link></li>

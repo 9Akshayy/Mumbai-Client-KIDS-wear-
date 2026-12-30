@@ -21,7 +21,7 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 }
 
 export default async function HomePage() {
-  const [settings, banners, clothingProducts, bestSellers, approvedReviews] =
+  const [settings, banners, storeCategories, clothingProducts, bestSellers, approvedReviews] =
     await Promise.all([
       getStoreSettings(),
       safeQuery(
@@ -29,6 +29,14 @@ export default async function HomePage() {
           prisma.banner.findMany({
             where: { isActive: true },
             orderBy: { sortOrder: "asc" },
+          }),
+        []
+      ),
+      safeQuery(
+        () =>
+          prisma.category.findMany({
+            where: { isActive: true, parentId: null, isCollection: false },
+            orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
           }),
         []
       ),
@@ -133,6 +141,37 @@ export default async function HomePage() {
     },
   ];
 
+  const defaultCategoryCards = [
+    {
+      title: "Baby Collection",
+      sub: "0–24 Months • Muslin & Knits",
+      href: "/baby",
+      image: "/images/cat-baby.jpg",
+    },
+    {
+      title: "Boys Collection",
+      sub: "2–16 Years • Linen & Combed Cotton",
+      href: "/boys",
+      image: "/images/cat-boys.jpg",
+    },
+    {
+      title: "Girls Collection",
+      sub: "2–16 Years • Dresses & Blouses",
+      href: "/girls",
+      image: "/images/cat-girls.jpg",
+    },
+  ];
+
+  const categoryCards =
+    storeCategories.length > 0
+      ? storeCategories.map((cat) => ({
+          title: cat.name,
+          sub: cat.description || "Curated Kidswear Collection",
+          href: `/category/${cat.slug}`,
+          image: cat.imageUrl || "/images/cat-baby.jpg",
+        }))
+      : defaultCategoryCards;
+
   const defaultStoryCopy = `Born in Mumbai, ${settings.brandName} partners with ethical Indian textile ateliers to weave breathable organic muslin, combed cotton, and pure flax linen. Every button is double-stitched, every seam is French-finished, and every garment is pre-washed for zero irritation.`;
   const storyCopy = settings.aboutContent?.trim() || defaultStoryCopy;
 
@@ -221,26 +260,7 @@ export default async function HomePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-7">
-              {[
-                {
-                  title: "Baby Collection",
-                  sub: "0–24 Months • Muslin & Knits",
-                  href: "/baby",
-                  image: "/images/cat-baby.jpg",
-                },
-                {
-                  title: "Boys Collection",
-                  sub: "2–16 Years • Linen & Combed Cotton",
-                  href: "/boys",
-                  image: "/images/cat-boys.jpg",
-                },
-                {
-                  title: "Girls Collection",
-                  sub: "2–16 Years • Dresses & Blouses",
-                  href: "/girls",
-                  image: "/images/cat-girls.jpg",
-                },
-              ].map((cat) => (
+              {categoryCards.map((cat) => (
                 <Link
                   key={cat.href}
                   href={cat.href}

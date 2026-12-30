@@ -35,6 +35,7 @@ export async function StoreShell({ children }: { children: React.ReactNode }) {
         contactEmail={settings.contactEmail}
         contactPhone={settings.contactPhone}
         storeAddress={settings.storeAddress}
+        categories={categories}
         socialLinks={socialLinks}
       />
       <MobileBottomNav />

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
-import { Check, Lock, ShieldCheck, Truck, CreditCard, Banknote } from "lucide-react";
+import { Check, Lock, ShieldCheck, Truck, CreditCard, Banknote, Trash2, Minus, Plus } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { formatINR } from "@/lib/format";
 import { trackConversionEvent } from "@/lib/analytics";
@@ -34,7 +34,15 @@ interface SavedAddress {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { user, cartItems, cartPricing, refreshAll, showToast } = useStore();
+  const {
+    user,
+    cartItems,
+    cartPricing,
+    refreshAll,
+    showToast,
+    updateCartQuantity,
+    removeCartItem,
+  } = useStore();
 
   const [step, setStep] = useState(1);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -86,6 +94,8 @@ export default function CheckoutPage() {
     }
   }, [user]);
 
+  const cartSignature = cartItems.map((i) => `${i.id}:${i.quantity}`).join("|");
+
   useEffect(() => {
     const t = setTimeout(() => {
       if (cartPricing?.couponCode) setCouponCode(cartPricing.couponCode);
@@ -99,7 +109,7 @@ export default function CheckoutPage() {
       })
       .catch(() => {});
     return () => clearTimeout(t);
-  }, [paymentMethod, shippingMethod, cartPricing?.couponCode, cartItems.length]);
+  }, [paymentMethod, shippingMethod, cartPricing?.couponCode, cartSignature]);
 
   useEffect(() => {
     if (cartItems.length > 0 && cartPricing) {
@@ -879,22 +889,64 @@ export default function CheckoutPage() {
                   Order Bag ({cartItems.reduce((s, i) => s + i.quantity, 0)})
                 </h3>
 
-                <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
                   {cartItems.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3 text-xs">
+                    <div
+                      key={item.id}
+                      className="flex items-start gap-3 text-xs pb-3 border-b border-[var(--ll-beige)]/60 last:border-b-0 last:pb-0"
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={item.imageUrl || "/images/prod-baby-romper.jpg"}
                         alt={item.productName}
-                        className="w-14 h-16 rounded-lg object-cover bg-[var(--ll-ivory)]"
+                        className="w-14 h-16 rounded-lg object-cover bg-[var(--ll-ivory)] shrink-0"
                       />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">{item.productName}</p>
-                        <p className="text-[#6B635B]">
-                          {item.colourName} • {item.sizeName} × {item.quantity}
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <p className="font-medium truncate text-[var(--ll-charcoal)]">
+                          {item.productName}
                         </p>
+                        <p className="text-[#6B635B]">
+                          {item.colourName} • {item.sizeName}
+                        </p>
+                        <div className="flex items-center gap-2 pt-0.5">
+                          <div className="inline-flex items-center border border-[var(--ll-beige)] rounded-full bg-[var(--ll-ivory)]/50">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCartQuantity(item.id, item.quantity - 1)
+                              }
+                              aria-label={`Decrease quantity of ${item.productName}`}
+                              className="w-6 h-6 flex items-center justify-center hover:bg-white rounded-full transition"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="px-2 font-medium">{item.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCartQuantity(item.id, item.quantity + 1)
+                              }
+                              disabled={item.quantity >= item.availableQty}
+                              aria-label={`Increase quantity of ${item.productName}`}
+                              className="w-6 h-6 flex items-center justify-center hover:bg-white rounded-full disabled:opacity-40 transition"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeCartItem(item.id)}
+                            aria-label={`Remove ${item.productName} from order bag`}
+                            className="inline-flex items-center gap-1 text-[11px] text-[#9B3B2E] hover:text-red-700 font-medium px-1.5 py-0.5 rounded hover:bg-red-50 transition"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Remove</span>
+                          </button>
+                        </div>
                       </div>
-                      <span className="font-semibold">{formatINR(item.lineTotal)}</span>
+                      <span className="font-semibold shrink-0">
+                        {formatINR(item.lineTotal)}
+                      </span>
                     </div>
                   ))}
                 </div>

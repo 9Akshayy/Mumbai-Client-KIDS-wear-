@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { AuthError, requireAdmin } from "@/lib/auth";
 import { bannerInputSchema } from "@/lib/validators";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
         endsAt: d.endsAt ? new Date(d.endsAt) : null,
       },
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ banner }, { status: 201 });
   } catch (err) {
     if (err instanceof AuthError) {
@@ -63,6 +65,7 @@ export async function PATCH(request: Request) {
         ...(parsed.data.endsAt ? { endsAt: new Date(parsed.data.endsAt) } : {}),
       },
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ banner });
   } catch (err) {
     if (err instanceof AuthError) {
@@ -79,6 +82,7 @@ export async function DELETE(request: Request) {
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
     await prisma.banner.delete({ where: { id } });
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof AuthError) {

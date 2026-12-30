@@ -1,13 +1,21 @@
 import { NextResponse } from "next/server";
-import path from "path";
-import fs from "fs/promises";
-import crypto from "crypto";
-import { AuthError, requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { AuthError, hasPermission, requireAdmin } from "@/lib/auth";
 import { validateUploadedImageBuffer } from "@/lib/security";
 
 export async function POST(request: Request) {
   try {
-    await requireAdmin("products.write");
+    const admin = await requireAdmin();
+    if (
+      !hasPermission(admin, "products.write") &&
+      !hasPermission(admin, "banners.write") &&
+      !hasPermission(admin, "categories.write")
+    ) {
+      return NextResponse.json(
+        { error: "Missing upload permission" },
+        { status: 403 }
+      );
+    }
 
     const formData = await request.formData();
     const file = formData.get("file");
@@ -22,17 +30,34 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: check.error }, { status: 400 });
     }
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadDir, { recursive: true });
-    const filename = `${crypto.randomUUID()}.${check.ext}`;
-    const fullPath = path.join(uploadDir, filename);
-    await fs.writeFile(fullPath, buffer);
+    const mimeByExt: Record<string, string> = {
+      jpg: "image/jpeg",
+      png: "image/png",
+      webp: "image/webp",
+    };
 
-    return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+    const media = await prisma.uploadedMedia.create({
+      data: {
+        filename: file.name || `upload.${check.ext}`,
+        mimeType: mimeByExt[check.ext] || "image/jpeg",
+        sizeBytes: buffer.length,
+        data: buffer,
+      },
+      select: { id: true },
+    });
+
+    return NextResponse.json(
+      { url: `/api/media/${media.id}`, id: media.id },
+      { status: 201 }
+    );
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    console.error("Upload error:", err);
+    return NextResponse.json(
+      { error: "Image upload failed. Please try a smaller JPEG, PNG, or WebP file." },
+      { status: 500 }
+    );
   }
 }

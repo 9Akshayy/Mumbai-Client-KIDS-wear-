@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { AuthError, requireAdmin } from "@/lib/auth";
 import { categoryInputSchema } from "@/lib/validators";
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
       entityId: cat.id,
       newValues: cat,
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ category: cat }, { status: 201 });
   } catch (err) {
     if (err instanceof AuthError) {
@@ -121,6 +123,7 @@ export async function PATCH(request: Request) {
       entityType: "Category",
       entityId: cat.id,
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ category: cat });
   } catch (err) {
     if (err instanceof AuthError) {
@@ -146,6 +149,7 @@ export async function DELETE(request: Request) {
       entityType: "Category",
       entityId: id,
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof AuthError) {

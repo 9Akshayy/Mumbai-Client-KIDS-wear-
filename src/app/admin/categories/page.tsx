@@ -73,9 +73,16 @@ export default function AdminCategoriesPage() {
     if (!file) return;
     const fd = new FormData();
     fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const json = await res.json();
-    if (res.ok && json.url) setImageUrl(json.url);
+    try {
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const json = await res.json();
+      if (res.ok && json.url) setImageUrl(json.url);
+      else alert(json.error || "Category image upload failed.");
+    } catch {
+      alert("Network error uploading category image.");
+    } finally {
+      e.target.value = "";
+    }
   };
 
   const resetForm = () => {
